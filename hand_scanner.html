@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Guide to Hand Gestures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #f1ecdc;
+    --paper-card: #faf6ea;
+    --line: #cabe9c;
+    --ink: #2b271f;
+    --dim: #8a8168;
+    --forest: #3c5a41;
+    --ochre: #b9862f;
+    --wax: #8c3b2e;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background-image:
+      radial-gradient(1000px 500px at 90% -10%, rgba(185,134,47,.08), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.015) 0px, rgba(0,0,0,.015) 1px, transparent 1px, transparent 3px);
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: 'Fraunces', serif;
+    min-height: 100vh;
+    padding: 30px 20px 60px;
+  }
+  .wrap{ max-width: 1180px; margin: 0 auto; }
+
+  header{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 16px; margin-bottom: 26px;
+    flex-wrap: wrap; gap: 14px;
+  }
+  .brand{ display:flex; align-items:center; gap:14px; }
+  .brand-mark svg{ width:40px; height:40px; }
+  h1{ font-size: 28px; font-weight: 600; margin: 0; letter-spacing: .2px; font-variation-settings: 'opsz' 40; }
+  .subtitle{ font-family:'IBM Plex Mono', monospace; font-size: 11px; color: var(--dim); margin-top:4px; letter-spacing:.6px; text-transform: uppercase; }
+
+  .status-pill{
+    font-family:'IBM Plex Mono', monospace; font-size: 11.5px; padding: 7px 14px;
+    border: 1px solid var(--ink); color: var(--ink); letter-spacing:.4px; text-transform:uppercase;
+    display:flex; align-items:center; gap:8px; background: var(--paper-card);
+  }
+  .status-dot{ width:7px; height:7px; border-radius:50%; background: var(--dim); }
+  .status-pill.live{ color: var(--forest); border-color: var(--forest); }
+  .status-pill.live .status-dot{ background: var(--forest); box-shadow: 0 0 6px var(--forest); }
+
+  .grid{ display:grid; grid-template-columns: 1.5fr 1fr; gap: 22px; }
+  @media (max-width: 880px){ .grid{ grid-template-columns: 1fr; } }
+
+  /* --- Viewfinder / camera plate --- */
+  .scanner{
+    position: relative; background: #14110c; overflow: hidden;
+    aspect-ratio: 4/3; border: 10px solid var(--paper-card);
+    outline: 1px solid var(--line);
+    box-shadow: 0 2px 0 var(--line), 0 8px 20px rgba(0,0,0,.12);
+  }
+  .scanner video, .scanner canvas{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    transform: scaleX(-1);
+  }
+  .scanner canvas{ z-index: 2; }
+
+  .plate-frame{ position:absolute; inset:0; z-index:3; pointer-events:none; border: 1px solid rgba(241,236,220,.35); }
+  .corner-tick{ position:absolute; width:16px; height:16px; z-index:3; }
+  .corner-tick::before, .corner-tick::after{ content:""; position:absolute; background: var(--ochre); opacity:.7; }
+  .corner-tick.tl{ top:8px; left:8px; } .corner-tick.tr{ top:8px; right:8px; }
+  .corner-tick.bl{ bottom:8px; left:8px; } .corner-tick.br{ bottom:8px; right:8px; }
+  .corner-tick::before{ width:100%; height:2px; top:0; left:0; }
+  .corner-tick::after{ width:2px; height:100%; top:0; left:0; }
+
+  .specimen-badge{
+    position:absolute; top:14px; right:14px; z-index:4;
+    background: var(--paper-card); border:1px solid var(--ink); padding: 6px 10px;
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; color: var(--ink);
+    letter-spacing:.4px; opacity:0; transition: opacity .25s ease;
+  }
+  .scanner.active .specimen-badge{ opacity:.92; }
+
+  .placeholder{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap: 14px; color: #cfc9b4; z-index:1; text-align:center; padding: 0 30px;
+  }
+  .placeholder svg{ width:52px; height:52px; opacity:.5; }
+  .placeholder p{ font-family:'IBM Plex Mono', monospace; font-size: 12px; line-height:1.6; margin:0; }
+
+  /* --- Controls --- */
+  .controls{ display:flex; flex-wrap:wrap; gap:10px; margin-top: 16px; }
+  button{
+    font-family:'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing:.3px; text-transform: uppercase;
+    background: var(--paper-card); color: var(--ink); border: 1px solid var(--ink);
+    padding: 11px 15px; cursor:pointer; transition: all .15s ease;
+  }
+  button:hover{ background: var(--ink); color: var(--paper-card); }
+  button:disabled{ opacity: .35; cursor:not-allowed; }
+  button:disabled:hover{ background: var(--paper-card); color: var(--ink); }
+  button.primary{ background: var(--forest); color: var(--paper-card); border-color: var(--forest); }
+  button.primary:hover{ filter: brightness(1.1); background: var(--forest); color: var(--paper-card); }
+  button.rec{ border-color: var(--wax); color: var(--wax); }
+  button.rec.on{ background: var(--wax); color: var(--paper-card); }
+
+  /* --- Field notes panel --- */
+  .panel{
+    background: var(--paper-card); border: 1px solid var(--ink);
+    padding: 20px 20px 22px;
+  }
+  .panel h2{
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--dim);
+    margin: 0 0 14px; font-family:'IBM Plex Mono', monospace; font-weight: 500;
+    border-bottom: 1px dashed var(--line); padding-bottom: 10px;
+  }
+  .metric-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 8px 0; border-bottom: 1px dotted var(--line);
+    font-family:'IBM Plex Mono', monospace; font-size: 12.5px;
+  }
+  .metric-row:last-child{ border-bottom:none; }
+  .metric-row .k{ color: var(--dim); }
+  .metric-row .v{ color: var(--ink); font-weight: 600; }
+
+  .hand-card{
+    border: 1px solid var(--line); padding: 14px; margin-top: 14px;
+    display:flex; gap:14px; align-items:center; background: repeating-linear-gradient(180deg, transparent, transparent 22px, rgba(0,0,0,.015) 23px);
+  }
+  .hand-glyph{ width: 64px; height: 64px; flex: none; }
+  .hand-info{ flex:1; min-width:0; }
+  .hh{ display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+  .hand-tag{
+    font-family:'IBM Plex Mono', monospace; font-size: 10.5px; padding: 2px 8px;
+    border: 1px solid currentColor; letter-spacing:.3px;
+  }
+  .hand-tag.Right{ color: var(--forest); }
+  .hand-tag.Left{ color: var(--wax); }
+  .gesture-name{ font-size: 18px; font-weight: 600; line-height:1.2; }
+  .latin-name{ font-family:'IBM Plex Mono', monospace; font-style: italic; font-size: 11px; color: var(--dim); }
+  .hand-meta{ font-family:'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--dim); margin-top:4px; }
+
+  .empty-hint{ color: var(--dim); font-family:'IBM Plex Mono', monospace; font-size: 12px; padding: 10px 0; text-align:center; }
+
+  footer{ margin-top: 28px; color: var(--dim); font-family:'IBM Plex Mono', monospace; font-size: 11px; line-height:1.8; border-top: 1px dashed var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="18" stroke="#2b271f" stroke-width="1.4"/>
+          <path d="M20 8 L20 14 M20 26 L20 32 M8 20 L14 20 M26 20 L32 20" stroke="#b9862f" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="4" fill="#3c5a41"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Field Guide to Hand Gestures</h1>
+        <div class="subtitle">an illustrated observation log &middot; specimens identified in real time</div>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">at rest</span></div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="scanner" id="scanner">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="plate-frame"></div>
+        <div class="corner-tick tl"></div><div class="corner-tick tr"></div>
+        <div class="corner-tick bl"></div><div class="corner-tick br"></div>
+        <div class="specimen-badge" id="specimenBadge">PLATE No. 001</div>
+        <div class="placeholder" id="placeholder">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 34 V16 a4 4 0 0 1 8 0 V30 M28 30 V12 a4 4 0 0 1 8 0 V30 M36 30 V15 a4 4 0 0 1 8 0 V34 M44 34 V22 a4 4 0 0 1 8 0 V38 c0 8 -6 16 -16 16 h-4 c-6 0 -10 -3 -13 -8 l-6 -11 a3.5 3.5 0 0 1 6 -3.5 L22 34" stroke="#cfc9b4" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <p>The lens is closed.<br>Press "Start Camera" to begin the observation.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="startBtn">Start Camera</button>
+        <button id="stopBtn" disabled>Stop</button>
+        <button id="shotBtn" disabled>Capture Plate</button>
+        <button class="rec" id="logBtn" disabled>Record Field Notes: Off</button>
+        <button id="downloadLogBtn" disabled>Export Field Notes</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Observation Log</h2>
+      <div class="metric-row"><span class="k">Frame rate</span><span class="v" id="fpsVal">&mdash;</span></div>
+      <div class="metric-row"><span class="k">Specimens in frame</span><span class="v" id="handCount">0</span></div>
+      <div class="metric-row"><span class="k">Notes recorded</span><span class="v" id="logCount">0</span></div>
+
+      <div id="handsContainer">
+        <div class="empty-hint">No specimens observed yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Best viewed in Chrome or Edge, in good light. If the camera does not open, check the site's camera permission.<br>
+    The recognition model loads once from a CDN on first run &mdash; it needs a brief internet connection, though the video itself never leaves your browser.
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1640029074/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1620248257/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+
+<script>
+const TIP_IDS = [4, 8, 12, 16, 20];
+const PIP_IDS = [3, 6, 10, 14, 18];
+
+const GESTURE_INFO = {
+  'Fist':        { latin: 'Manus Clausa' },
+  'Open Palm':   { latin: 'Manus Aperta' },
+  'Peace':       { latin: 'Signum Pacis' },
+  'Thumbs Up':   { latin: 'Pollex Erectus' },
+};
+function latinFor(gesture){
+  if (GESTURE_INFO[gesture]) return GESTURE_INFO[gesture].latin;
+  return 'Digiti Numerati';
+}
+
+const videoEl = document.getElementById('video');
+const canvasEl = document.getElementById('overlay');
+const ctx = canvasEl.getContext('2d');
+const scannerEl = document.getElementById('scanner');
+const placeholderEl = document.getElementById('placeholder');
+const statusPill = document.getElementById('statusPill');
+const statusText = document.getElementById('statusText');
+const fpsVal = document.getElementById('fpsVal');
+const handCountEl = document.getElementById('handCount');
+const handsContainer = document.getElementById('handsContainer');
+const logCountEl = document.getElementById('logCount');
+const specimenBadge = document.getElementById('specimenBadge');
+
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const shotBtn = document.getElementById('shotBtn');
+const logBtn = document.getElementById('logBtn');
+const downloadLogBtn = document.getElementById('downloadLogBtn');
+
+let camera = null;
+let lastTime = performance.now();
+let fpsSmoothed = 0;
+let logging = false;
+let logRows = [];
+let plateNumber = 1;
+
+function countFingers(landmarks, label) {
+  const fingers = [];
+  if (label === 'Right') {
+    fingers.push(landmarks[TIP_IDS[0]].x < landmarks[PIP_IDS[0]].x ? 1 : 0);
+  } else {
+    fingers.push(landmarks[TIP_IDS[0]].x > landmarks[PIP_IDS[0]].x ? 1 : 0);
+  }
+  for (let i = 1; i < 5; i++) {
+    fingers.push(landmarks[TIP_IDS[i]].y < landmarks[PIP_IDS[i]].y ? 1 : 0);
+  }
+  return fingers;
+}
+
+function classifyGesture(fingers) {
+  const total = fingers.reduce((a, b) => a + b, 0);
+  const key = fingers.join('');
+  if (key === '00000') return 'Fist';
+  if (key === '11111') return 'Open Palm';
+  if (key === '01100') return 'Peace';
+  if (key === '10000') return 'Thumbs Up';
+  return `${total} Finger${total === 1 ? '' : 's'}`;
+}
+
+function pinchDistance(landmarks, w, h) {
+  const a = landmarks[4], b = landmarks[8];
+  const dx = (a.x - b.x) * w, dy = (a.y - b.y) * h;
+  return Math.hypot(dx, dy);
+}
+
+// Builds a small illustrated "specimen" glyph of the hand pose from the
+// live fingers[] array -- a folded finger draws as a short stub, an
+// extended finger draws as a long stroke, fanned out from a palm arc.
+function handGlyphSVG(fingers, label) {
+  const color = label === 'Right' ? '#3c5a41' : '#8c3b2e';
+  const cx = 32, cy = 46, palmR = 13;
+  const angles = [-58, -28, 0, 28, 58]; // thumb .. pinky, degrees from vertical
+  let strokes = '';
+  angles.forEach((deg, i) => {
+    const extended = fingers[i] === 1;
+    const len = extended ? 26 : 9;
+    const rad = (deg * Math.PI) / 180;
+    const startR = palmR - 2;
+    const x1 = cx + Math.sin(rad) * startR;
+    const y1 = cy - Math.cos(rad) * startR;
+    const x2 = cx + Math.sin(rad) * (startR + len);
+    const y2 = cy - Math.cos(rad) * (startR + len);
+    strokes += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="3.4" stroke-linecap="round" opacity="${extended ? 0.95 : 0.55}"/>`;
+  });
+  return `<svg class="hand-glyph" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="${cx}" cy="${cy}" r="${palmR}" fill="none" stroke="${color}" stroke-width="2" opacity="0.5"/>
+    ${strokes}
+  </svg>`;
+}
+
+function setStatus(live, label) {
+  statusPill.classList.toggle('live', live);
+  scannerEl.classList.toggle('active', live);
+  statusText.textContent = label;
+}
+
+function renderHandCards(results, fingersByHand, gestureByHand, pinchByHand) {
+  if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+    handsContainer.innerHTML = '<div class="empty-hint">No specimens observed yet.</div>';
+    handCountEl.textContent = '0';
+    return;
+  }
+  handCountEl.textContent = results.multiHandLandmarks.length;
+  let html = '';
+  results.multiHandedness.forEach((h, i) => {
+    const label = h.label;
+    const score = (h.score * 100).toFixed(0);
+    const fingers = fingersByHand[i];
+    const gesture = gestureByHand[i];
+    const pinch = pinchByHand[i];
+    html += `
+      <div class="hand-card">
+        ${handGlyphSVG(fingers, label)}
+        <div class="hand-info">
+          <div class="hh">
+            <span class="hand-tag ${label}">${label} &middot; ${score}%</span>
+          </div>
+          <div class="gesture-name">${gesture}</div>
+          <div class="latin-name">${latinFor(gesture)}</div>
+          <div class="hand-meta">pinch span ${pinch.toFixed(0)}px</div>
+        </div>
+      </div>`;
+  });
+  handsContainer.innerHTML = html;
+}
+
+function onResults(results) {
+  const now = performance.now();
+  const instFps = 1000 / (now - lastTime);
+  fpsSmoothed = fpsSmoothed ? fpsSmoothed * 0.85 + instFps * 0.15 : instFps;
+  lastTime = now;
+  fpsVal.textContent = fpsSmoothed.toFixed(0);
+
+  canvasEl.width = videoEl.videoWidth;
+  canvasEl.height = videoEl.videoHeight;
+  ctx.save();
+  ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+  const fingersByHand = [], gestureByHand = [], pinchByHand = [];
+
+  if (results.multiHandLandmarks) {
+    results.multiHandLandmarks.forEach((landmarks, i) => {
+      const label = results.multiHandedness[i].label;
+      const color = label === 'Right' ? '#7fb489' : '#d9a08f';
+
+      drawConnectors(ctx, landmarks, HAND_CONNECTIONS, { color: color, lineWidth: 2 });
+      drawLandmarks(ctx, landmarks, { color: '#f1ecdc', lineWidth: 1, radius: 2.5 });
+
+      const fingers = countFingers(landmarks, label);
+      const gesture = classifyGesture(fingers);
+      const pinch = pinchDistance(landmarks, canvasEl.width, canvasEl.height);
+
+      fingersByHand.push(fingers);
+      gestureByHand.push(gesture);
+      pinchByHand.push(pinch);
+
+      if (logging) {
+        const row = [Date.now(), label, gesture];
+        landmarks.forEach(p => row.push(p.x.toFixed(5), p.y.toFixed(5), p.z.toFixed(5)));
+        logRows.push(row);
+        logCountEl.textContent = logRows.length;
+      }
+    });
+    if (results.multiHandLandmarks.length > 0) {
+      specimenBadge.textContent = `PLATE No. ${String(plateNumber).padStart(3, '0')}`;
+    }
+  }
+  ctx.restore();
+  renderHandCards(results, fingersByHand, gestureByHand, pinchByHand);
+}
+
+const hands = new Hands({
+  locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${file}`
+});
+hands.setOptions({
+  maxNumHands: 2,
+  modelComplexity: 1,
+  minDetectionConfidence: 0.75,
+  minTrackingConfidence: 0.75
+});
+hands.onResults(onResults);
+
+startBtn.addEventListener('click', async () => {
+  startBtn.disabled = true;
+  setStatus(false, 'opening lens');
+  try {
+    camera = new Camera(videoEl, {
+      onFrame: async () => { await hands.send({ image: videoEl }); },
+      width: 640,
+      height: 480
+    });
+    await camera.start();
+    placeholderEl.style.display = 'none';
+    setStatus(true, 'observing');
+    stopBtn.disabled = false;
+    shotBtn.disabled = false;
+    logBtn.disabled = false;
+  } catch (err) {
+    setStatus(false, 'camera error');
+    placeholderEl.querySelector('p').textContent = 'Could not access the camera: ' + err.message;
+    startBtn.disabled = false;
+  }
+});
+
+stopBtn.addEventListener('click', () => {
+  if (camera) camera.stop();
+  placeholderEl.style.display = 'flex';
+  placeholderEl.querySelector('p').innerHTML = 'The lens is closed.<br>Press "Start Camera" to begin the observation.';
+  setStatus(false, 'at rest');
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+  shotBtn.disabled = true;
+  logBtn.disabled = true;
+  handCountEl.textContent = '0';
+  handsContainer.innerHTML = '<div class="empty-hint">No specimens observed yet.</div>';
+  fpsVal.textContent = '\u2014';
+});
+
+shotBtn.addEventListener('click', () => {
+  plateNumber++;
+  const tmp = document.createElement('canvas');
+  tmp.width = canvasEl.width; tmp.height = canvasEl.height;
+  const tctx = tmp.getContext('2d');
+  tctx.translate(tmp.width, 0); tctx.scale(-1, 1);
+  tctx.drawImage(videoEl, 0, 0, tmp.width, tmp.height);
+  tctx.setTransform(1, 0, 0, 1, 0, 0);
+  tctx.drawImage(canvasEl, 0, 0);
+  const link = document.createElement('a');
+  link.download = `field-plate-${Date.now()}.png`;
+  link.href = tmp.toDataURL('image/png');
+  link.click();
+});
+
+logBtn.addEventListener('click', () => {
+  logging = !logging;
+  logBtn.classList.toggle('on', logging);
+  logBtn.textContent = logging ? 'Record Field Notes: On' : 'Record Field Notes: Off';
+  downloadLogBtn.disabled = logRows.length === 0;
+});
+
+downloadLogBtn.addEventListener('click', () => {
+  const header = ['timestamp', 'hand', 'gesture'];
+  for (let i = 0; i < 21; i++) header.push(`x${i}`, `y${i}`, `z${i}`);
+  const csv = [header.join(','), ...logRows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const link = document.createElement('a');
+  link.download = `landmarks-${Date.now()}.csv`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+});
+</script>
+</body>
+</html>
